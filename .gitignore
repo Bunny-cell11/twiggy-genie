@@ -1,0 +1,27 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+# Environment and secrets
+.env
+.env.*
+!.env.example
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+# Dataset files
+dataset/
+twiggy_genie_v1.zip
+# Frontend
+node_modules/
+.next/
+out/
+dist/
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
