@@ -4,11 +4,18 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_profile
-from app.schemas.cart import AddCartItemRequest, CartResponse, CartItemResponse
+from app.schemas.cart import (
+    AddCartItemRequest,
+    UpdateCartItemRequest,
+    CartResponse,
+    CartItemResponse,
+)
 from app.services.cart_service import (
     add_dish_to_cart,
     get_cart,
     get_or_create_cart,
+    update_cart_item_quantity,
+    remove_cart_item,
 )
 
 router = APIRouter(prefix="/cart", tags=["Cart"])
@@ -45,6 +52,17 @@ def serialize_cart(cart) -> CartResponse:
     )
 
 
+def handle_cart_error(exc: ValueError):
+    message = str(exc)
+
+    if message in {"Dish not found.", "Cart not found.", "Cart item not found."}:
+        code = status.HTTP_404_NOT_FOUND
+    else:
+        code = status.HTTP_400_BAD_REQUEST
+
+    raise HTTPException(status_code=code, detail=message)
+
+
 @router.get("", response_model=CartResponse)
 def view_cart(
     profile: dict = Depends(get_current_profile),
@@ -58,11 +76,7 @@ def view_cart(
     return serialize_cart(cart)
 
 
-@router.post(
-    "/items",
-    response_model=CartResponse,
-    status_code=status.HTTP_200_OK,
-)
+@router.post("/items", response_model=CartResponse)
 def add_cart_item(
     request: AddCartItemRequest,
     profile: dict = Depends(get_current_profile),
@@ -75,17 +89,45 @@ def add_cart_item(
             dish_id=request.dish_id,
             quantity=request.quantity,
         )
-
-        # Reload relationships for response serialization.
-        cart = get_cart(db, profile["session_id"])
-
         return serialize_cart(cart)
 
     except ValueError as exc:
-        message = str(exc)
-        code = (
-            status.HTTP_404_NOT_FOUND
-            if message == "Dish not found."
-            else status.HTTP_400_BAD_REQUEST
+        handle_cart_error(exc)
+
+
+@router.put("/items/{dish_id}", response_model=CartResponse)
+def update_cart_item(
+    dish_id: str,
+    request: UpdateCartItemRequest,
+    profile: dict = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+):
+    try:
+        cart = update_cart_item_quantity(
+            db=db,
+            profile=profile,
+            dish_id=dish_id,
+            quantity=request.quantity,
         )
-        raise HTTPException(status_code=code, detail=message)
+        return serialize_cart(cart)
+
+    except ValueError as exc:
+        handle_cart_error(exc)
+
+
+@router.delete("/items/{dish_id}", response_model=CartResponse)
+def delete_cart_item(
+    dish_id: str,
+    profile: dict = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+):
+    try:
+        cart = remove_cart_item(
+            db=db,
+            session_id=profile["session_id"],
+            dish_id=dish_id,
+        )
+        return serialize_cart(cart)
+
+    except ValueError as exc:
+        handle_cart_error(exc)
