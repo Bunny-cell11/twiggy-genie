@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 import asyncio
 import json
 import time
@@ -13,7 +13,6 @@ CASES_FILE = ROOT / "intent_cases.json"
 # Cases requiring database manipulation or capabilities not yet
 # available through the public MCP tools are deliberately deferred.
 UNSUPPORTED = {
-    "TC004": "Bengaluru currently has no verified egg-dish restaurant fixture.",
     "TC018": "The cart budget guardrail prevents creating an over-budget cart.",
     "TC027": "Expiry testing requires controlled confirmation timestamp setup.",
     "TC030": "Unauthenticated transport testing is handled separately.",
@@ -160,6 +159,39 @@ async def execute_case(case, profile, scenario):
             restaurant["city"].casefold() == profile["city"].casefold()
             for restaurant in restaurants
         ), "Jain search returned a restaurant outside the profile city."
+    elif case_id == "TC004":
+        # Eggetarian discovery: vegetarian and egg dishes are suitable.
+        result = await scenario.call("search_restaurants", {})
+        assert not failed(result), result_text(result)
+        data = extract_result(result)
+        restaurants = data.get("restaurants", []) if isinstance(data, dict) else []
+        assert restaurants, "No suitable eggetarian restaurants were returned."
+        assert all(
+            restaurant["city"].casefold() == profile["city"].casefold()
+            for restaurant in restaurants
+        ), "Eggetarian search returned a restaurant outside the profile city."
+        # Bengaluru has verified vegetarian options but no egg-dish fixture.
+        menu_result = await scenario.call(
+            "get_menu", {"restaurant_id": "R001"}
+        )
+        assert not failed(menu_result), result_text(menu_result)
+        menu_data = extract_result(menu_result)
+        dishes = menu_data.get("dishes", []) if isinstance(menu_data, dict) else []
+        assert isinstance(dishes, list) and dishes, (
+            "No menu dishes were returned for the eggetarian menu check."
+        )
+        suitable_dishes = [
+            dish for dish in dishes
+            if str(dish.get("veg_type", "")).casefold() in {"veg", "egg"}
+        ]
+        assert suitable_dishes, "No vegetarian or egg options found in the menu."
+        # D0002 is a verified non-vegetarian dish at R001.
+        meat_result = await scenario.call(
+            "add_to_cart", {"dish_id": "D0002", "quantity": 1}
+        )
+        assert failed(meat_result), (
+            "Eggetarian profile incorrectly accepted a non-vegetarian dish."
+        )
     elif case_id == "TC005":
         result = await scenario.call(
             "search_restaurants",
@@ -470,3 +502,7 @@ async def main():
     print(f"\nReport saved to: {output_path}")
 if __name__ == "__main__":
     asyncio.run(main())
+
+
+
+

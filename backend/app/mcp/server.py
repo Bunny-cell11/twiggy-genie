@@ -204,29 +204,26 @@ async def search_restaurants(
     max_price: int | None = None,
 ) -> dict:
     """Search open restaurants in the authenticated user's city.
-
-    The user's city comes from their evaluation profile.
-    Vegetarian and Jain restrictions are applied automatically.
+    Dietary restrictions are applied automatically from the evaluation profile.
+    Eggetarian profiles can discover restaurants serving vegetarian or egg dishes.
     max_price filters the restaurant price_band.
     """
-
     profile = get_profile()
     db = get_db()
-
     try:
         vegetarian = profile["diet"] in {"veg", "jain"}
         jain = profile["diet"] == "jain"
-
+        eggetarian = profile["diet"] == "eggetarian"
         restaurants = search_restaurants_service(
             db=db,
             city=profile["city"],
             cuisine=cuisine,
             vegetarian=vegetarian,
             jain=jain,
+            eggetarian=eggetarian,
             min_rating=min_rating,
             max_price=max_price,
         )
-
         return {
             "restaurants": [
                 {
@@ -242,7 +239,6 @@ async def search_restaurants(
             ],
             "count": len(restaurants),
         }
-
     finally:
         db.close()
 
