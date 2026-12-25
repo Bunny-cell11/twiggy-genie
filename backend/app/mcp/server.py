@@ -1,4 +1,5 @@
 
+from functools import wraps
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -7,6 +8,7 @@ from pydantic import AnyHttpUrl
 from sqlalchemy.orm import Session
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.auth.middleware.auth_context import get_access_token
 
@@ -55,6 +57,23 @@ mcp = MCPServer(
         validate_token_resource=True,
     ),
 )
+
+
+# --------------------------------------------------
+# MCP VALIDATION ERROR HANDLING
+# --------------------------------------------------
+
+def expose_validation_errors(fn):
+    """Expose expected validation errors safely to MCP clients."""
+
+    @wraps(fn)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await fn(*args, **kwargs)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    return wrapper
 
 
 # --------------------------------------------------
@@ -178,6 +197,7 @@ def serialize_order(order) -> dict:
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def search_restaurants(
     cuisine: str | None = None,
     min_rating: float | None = None,
@@ -232,6 +252,7 @@ async def search_restaurants(
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def get_menu(restaurant_id: str) -> dict:
     """Get restaurant menu and dish details.
 
@@ -280,6 +301,7 @@ async def get_menu(restaurant_id: str) -> dict:
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def add_to_cart(
     dish_id: str,
     quantity: int = 1,
@@ -320,6 +342,7 @@ async def add_to_cart(
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def view_cart() -> dict:
     """View the authenticated user's current shopping cart."""
 
@@ -350,6 +373,7 @@ async def view_cart() -> dict:
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def preview_order(
     delivery_address: str,
 ) -> dict:
@@ -380,6 +404,7 @@ async def preview_order(
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def place_order(
     confirmation_id: str,
     explicit_confirmation: bool,
@@ -420,6 +445,7 @@ async def place_order(
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def track_order(
     tracking_id: str,
 ) -> dict:
@@ -446,6 +472,7 @@ async def track_order(
 # --------------------------------------------------
 
 @mcp.tool()
+@expose_validation_errors
 async def cancel_order(
     tracking_id: str,
     explicit_confirmation: bool,
