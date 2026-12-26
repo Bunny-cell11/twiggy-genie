@@ -30,7 +30,6 @@ def _as_aware_utc(value: datetime) -> datetime:
 def _build_cart_snapshot(
     cart: Cart,
     profile: dict,
-    delivery_address: str,
 ) -> list[dict]:
     """Build a stable snapshot after revalidating every cart item."""
     snapshot = []
@@ -60,7 +59,6 @@ def _build_cart_snapshot(
             "quantity": item.quantity,
             "unit_price": dish.price,
             "subtotal": dish.price * item.quantity,
-            "delivery_address": delivery_address,
         })
 
     if not snapshot:
@@ -95,7 +93,7 @@ def preview_order(
             "Your cart is empty. Add items before previewing an order."
         )
 
-    snapshot = _build_cart_snapshot(cart, profile, address)
+    snapshot = _build_cart_snapshot(cart, profile)
     total_amount = sum(item["subtotal"] for item in snapshot)
 
     budget = profile.get("budget")
@@ -138,6 +136,7 @@ def preview_order(
         "confirmation_id": confirmation_id,
         "expires_at": expires_at.isoformat(),
         "currency": "INR",
+        "delivery_address": address,
         "items": snapshot,
         "total_amount": total_amount,
         "requires_high_value_confirmation": (
@@ -237,9 +236,7 @@ def place_order(
     ):
         raise ValueError("The saved order preview is incomplete.")
 
-    current_snapshot = _build_cart_snapshot(
-        cart, profile, delivery_address
-    )
+    current_snapshot = _build_cart_snapshot(cart, profile)
     current_total = calculate_cart_total(cart)
 
     if (

@@ -20,6 +20,7 @@ class OrderPreviewResponse(BaseModel):
     confirmation_id: str
     expires_at: str
     currency: str = "INR"
+    delivery_address: str
     items: list[OrderPreviewItem]
     total_amount: int
     requires_high_value_confirmation: bool
