@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy Genie | AI Food Ordering</title>
+  <style>
+    :root {
+      --orange: #f36b35;
+      --dark: #202124;
+      --muted: #6b7280;
+      --bg: #fff8f3;
+      --border: #f0e5dd;
+      --green: #16845b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--dark);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+    }
+    header {
+      background: white; border-bottom: 1px solid var(--border);
+      padding: 18px max(5%, calc((100% - 1150px)/2));
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .brand { font-size: 24px; font-weight: 800; color: var(--orange); }
+    .brand span { color: var(--dark); }
+    header small { color: var(--muted); }
+    main { max-width: 1150px; margin: 28px auto; padding: 0 20px 50px; }
+    .hero { margin-bottom: 24px; }
+    .hero h1 { font-size: clamp(27px, 4vw, 40px); margin: 0 0 8px; }
+    .hero p { color: var(--muted); margin: 0; }
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      gap: 20px; align-items: start;
+    }
+    .panel {
+      background: white; border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 4px 18px #4b24100a;
+    }
+    h2 { font-size: 19px; margin: 0 0 15px; }
+    h3 { font-size: 16px; margin: 0 0 7px; }
+    label { display: block; font-size: 13px; font-weight: 650; margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid #dedede;
+      border-radius: 9px; font: inherit; background: white; color: var(--dark);
+    }
+    textarea { resize: vertical; min-height: 75px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button {
+      border: 0; border-radius: 9px; background: var(--orange); color: white;
+      padding: 11px 15px; font-weight: 700; cursor: pointer; margin-top: 12px;
+    }
+    button.secondary { background: #fff0e8; color: #b84a20; }
+    button.dark { background: var(--dark); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .full { width: 100%; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .status { font-size: 13px; margin-top: 10px; color: var(--green); }
+    .error { color: #c0392b; }
+    .item {
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 13px; margin: 10px 0; display: flex;
+      justify-content: space-between; gap: 12px; align-items: center;
+    }
+    .item p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .item button { margin: 0; white-space: nowrap; }
+    .price { font-weight: 750; white-space: nowrap; }
+    .chat-log {
+      background: #fffaf7; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; min-height: 130px; max-height: 300px; overflow: auto;
+      white-space: pre-wrap; font-size: 13px; line-height: 1.5;
+    }
+    .chat-message { margin: 0 0 12px; }
+    .chat-message strong { color: var(--orange); }
+    .total { font-size: 20px; font-weight: 800; margin-top: 14px; }
+    .hidden { display: none; }
+    .tag {
+      display: inline-block; background: #eaf7f0; color: var(--green);
+      border-radius: 20px; padding: 4px 9px; font-size: 11px; margin-top: 6px;
+    }
+    pre {
+      white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px;
+      background: #f7f7f7; border-radius: 9px; padding: 12px;
+    }
+    footer { text-align: center; padding: 20px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr; }
+      main { margin-top: 20px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">Twiggy <span>Genie</span></div>
+  <small>AI-powered food ordering with MCP</small>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Your food. Your preferences. Your Genie.</h1>
+    <p>Discover restaurants, explore menus and order with an AI assistant.</p>
+  </section>
+
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <h2>1. Your food preferences</h2>
+        <div class="fields">
+          <div>
+            <label for="diet">Diet preference</label>
+            <select id="diet">
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non-vegetarian</option>
+            </select>
+          </div>
+          <div>
+            <label for="budget">Budget (₹)</label>
+            <input id="budget" type="number" min="1" value="500">
+          </div>
+        </div>
+        <label for="allergens">Allergens (comma-separated)</label>
+        <input id="allergens" placeholder="e.g. peanuts, dairy">
+        <label for="city">City</label>
+        <input id="city" value="Bengaluru">
+        <button class="full" onclick="createProfile()">Save preferences</button>
+        <div id="profileStatus" class="status">Create a profile to start ordering.</div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Discover restaurants</h2>
+        <button class="secondary" onclick="loadRestaurants()">Find restaurants</button>
+        <div id="restaurants" class="muted">Save your preferences first.</div>
+        <div id="menu"></div>
+      </div>
+
+      <div class="panel">
+        <h2>3. Your cart</h2>
+        <button class="secondary" onclick="loadCart()">Refresh cart</button>
+        <div id="cart" class="muted">Your cart is empty.</div>
+        <label for="address">Delivery address</label>
+        <input id="address" placeholder="Enter your delivery address">
+        <button class="full" onclick="previewOrder()">Preview order</button>
+        <div id="preview"></div>
+      </div>
+
+      <div class="panel">
+        <h2>4. Track an order</h2>
+        <label for="trackingId">Tracking ID</label>
+        <input id="trackingId" placeholder="Paste your tracking ID">
+        <button class="full" onclick="trackOrder()">Track order</button>
+        <pre id="trackingResult" class="hidden"></pre>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h2>Meet your AI Genie</h2>
+        <p class="muted">Ask for dishes, restaurant recommendations or help with your cart.</p>
+        <div id="chatLog" class="chat-log">Genie: Hello! Save your preferences and ask me what you'd like to eat.</div>
+        <label for="chatInput">Your message</label>
+        <textarea id="chatInput" placeholder="Find vegetarian food under ₹300..."></textarea>
+        <button class="full" onclick="sendMessage()">Send message</button>
+        <div id="chatStatus" class="status"></div>
+      </div>
+      <div class="panel">
+        <h2>Order confirmation</h2>
+        <p class="muted">Orders are placed only after you explicitly confirm the preview.</p>
+        <div id="confirmation" class="muted">No pending confirmation.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>Twiggy Genie · AI food ordering prototype</footer>
+
+<script>
+  const API = "";
+  let token = sessionStorage.getItem("twiggy_token") || "";
+  let pendingConfirmation = null;
+
+  function authHeaders() {
+    return {
+      "Content-Type": "application/json",
+      ...(token ? { "Authorization": `Bearer ${token}` } : {})
+    };
+  }
+
+  async function request(path, options = {}) {
+    const response = await fetch(API + path, {
+      ...options,
+      headers: { ...authHeaders(), ...(options.headers || {}) }
+    });
+    const text = await response.text();
+    let data;
+    try { data = text ? JSON.parse(text) : {}; }
+    catch { data = { detail: text }; }
+    if (!response.ok) {
+      throw new Error(data.detail || data.message || `Request failed (${response.status})`);
+    }
+    return data;
+  }
+
+  function showStatus(id, message, isError = false) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+    el.className = isError ? "status error" : "status";
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#39;"
+    })[ch]);
+  }
+
+  async function createProfile() {
+    try {
+      const budget = Number(document.getElementById("budget").value);
+      if (!budget || budget <= 0) throw new Error("Enter a valid budget.");
+      const body = {
+        diet: document.getElementById("diet").value,
+        allergens: document.getElementById("allergens").value
+          .split(",").map(x => x.trim()).filter(Boolean),
+        city: document.getElementById("city").value.trim(),
+        budget
+      };
+      if (!body.city) throw new Error("Enter your city.");
+      const data = await request("/api/eval/token", {
+        method: "POST", body: JSON.stringify(body)
+      });
+      token = data.token;
+      sessionStorage.setItem("twiggy_token", token);
+      showStatus("profileStatus", "Preferences saved. You're ready to explore!");
+      await loadRestaurants();
+      await loadCart();
+    } catch (error) {
+      showStatus("profileStatus", error.message, true);
+    }
+  }
+
+  async function loadRestaurants() {
+    try {
+      if (!token) throw new Error("Save your preferences first.");
+      const city = encodeURIComponent(document.getElementById("city").value.trim());
+      const data = await request(`/api/restaurants?city=${city}`);
+      const restaurants = data.restaurants || [];
+      const container = document.getElementById("restaurants");
+      if (!restaurants.length) {
+        container.textContent = "No restaurants found for this city.";
+        return;
+      }
+      container.innerHTML = restaurants.map(r => `
+        <div class="item">
+          <div>
+            <h3>${escapeHtml(r.name)}</h3>
+            <p>${escapeHtml(r.cuisine || "Various cuisine")} · ${escapeHtml(r.city || "")}</p>
+            <span class="tag">Rating: ${escapeHtml(r.rating ?? "N/A")}</span>
+          </div>
+          <button onclick="loadMenu('${escapeHtml(r.id)}')">View menu</button>
+        </div>
+      `).join("");
+    } catch (error) {
+      document.getElementById("restaurants").textContent = error.message;
+    }
+  }
+
+  async function loadMenu(restaurantId) {
+    try {
+      const data = await request(`/api/restaurants/${encodeURIComponent(restaurantId)}/menu`);
+      const dishes = data.dishes || [];
+      const diet = document.getElementById("diet").value;
+      const allergens = document.getElementById("allergens").value
+        .toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
+      const allowed = dishes.filter(d => {
+        const type = String(d.veg_type || "").toLowerCase();
+        if (diet === "veg" && type !== "veg") return false;
+        if (diet === "jain" && (type !== "veg" || !d.jain_friendly)) return false;
+        if (diet === "eggetarian" && !["veg", "egg", "eggetarian"].includes(type)) return false;
+        const dishAllergens = (d.allergens || []).map(x => String(x).toLowerCase());
+        if (allergens.some(a => dishAllergens.includes(a))) return false;
+        return true;
+      });
+      document.getElementById("menu").innerHTML = `
+        <h3 style="margin-top:22px">${escapeHtml(data.restaurant?.name || "Restaurant menu")}</h3>
+        ${allowed.length ? allowed.map(d => `
+          <div class="item">
+            <div>
+              <strong>${escapeHtml(d.name)}</strong>
+              <p>${escapeHtml(d.veg_type)} · Allergens: ${escapeHtml((d.allergens || []).join(", ") || "None listed")}</p>
+              <span class="price">₹${escapeHtml(d.price)}</span>
+            </div>
+            <button onclick="addToCart('${escapeHtml(d.id)}')">Add</button>
+          </div>
+        `).join("") : '<p class="muted">No dishes match the selected preferences.</p>'}
+      `;
+    } catch (error) {
+      document.getElementById("menu").textContent = error.message;
+    }
+  }
+
+  async function addToCart(dishId) {
+    try {
+      await request("/api/cart/items", {
+        method: "POST",
+        body: JSON.stringify({ dish_id: dishId, quantity: 1 })
+      });
+      await loadCart();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  async function loadCart() {
+    try {
+      const data = await request("/api/cart");
+      const items = data.items || [];
+      const container = document.getElementById("cart");
+      if (!items.length) {
+        container.textContent = "Your cart is empty.";
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(item.dish_name)}</strong>
+            <p>Quantity: ${escapeHtml(item.quantity)} × ₹${escapeHtml(item.unit_price)}</p>
+          </div>
+          <div class="price">₹${escapeHtml(item.subtotal)}</div>
+        </div>
+      `).join("") + `<div class="total">Total: ₹${escapeHtml(data.total_amount)}</div>`;
+    } catch (error) {
+      document.getElementById("cart").textContent = error.message;
+    }
+  }
+
+  async function previewOrder() {
+    try {
+      const address = document.getElementById("address").value.trim();
+      if (!address) throw new Error("Enter a delivery address.");
+      const data = await request("/api/orders/preview", {
+        method: "POST", body: JSON.stringify({ delivery_address: address })
+      });
+      pendingConfirmation = {
+        action: "place_order",
+        confirmation_id: data.confirmation_id,
+        high_value: Boolean(data.requires_high_value_confirmation)
+      };
+      document.getElementById("preview").innerHTML = `
+        <h3>Order preview</h3>
+        <p class="muted">Delivery: ${escapeHtml(data.delivery_address)}</p>
+        ${(data.items || []).map(i => `
+          <div class="item">
+            <span>${escapeHtml(i.dish_name)} × ${escapeHtml(i.quantity)}</span>
+            <strong>₹${escapeHtml(i.subtotal)}</strong>
+          </div>
+        `).join("")}
+        <div class="total">Total: ₹${escapeHtml(data.total_amount)}</div>
+        ${pendingConfirmation.high_value
+          ? '<p class="error">This order exceeds ₹2,000. Additional confirmation is required.</p>'
+          : ""}
+        <button class="full" onclick="confirmOrder()">Confirm and place order</button>
+        <button class="secondary full" onclick="declineOrder()">Cancel preview</button>
+      `;
+      document.getElementById("confirmation").textContent =
+        "Review your order preview before confirming.";
+    } catch (error) {
+      document.getElementById("preview").textContent = error.message;
+    }
+  }
+
+  async function confirmOrder() {
+    try {
+      if (!pendingConfirmation) throw new Error("No pending order.");
+      const result = await request("/api/agent/confirm", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "place_order",
+          confirmation_id: pendingConfirmation.confirmation_id,
+          confirmed: true,
+          high_value_confirmation: pendingConfirmation.high_value
+        })
+      });
+      document.getElementById("confirmation").innerHTML =
+        `<p class="status">Order placed successfully.</p>
+         <p>Tracking ID:</p><pre>${escapeHtml(result.tracking_id || "")}</pre>`;
+      document.getElementById("trackingId").value = result.tracking_id || "";
+      document.getElementById("preview").textContent = "";
+      pendingConfirmation = null;
+      await loadCart();
+    } catch (error) {
+      document.getElementById("confirmation").textContent = error.message;
+    }
+  }
+
+  async function declineOrder() {
+    if (!pendingConfirmation) return;
+    try {
+      await request("/api/agent/confirm", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "place_order",
+          confirmation_id: pendingConfirmation.confirmation_id,
+          confirmed: false,
+          high_value_confirmation: false
+        })
+      });
+      pendingConfirmation = null;
+      document.getElementById("preview").textContent = "Order preview declined. No order was placed.";
+      document.getElementById("confirmation").textContent = "No pending confirmation.";
+    } catch (error) {
+      document.getElementById("confirmation").textContent = error.message;
+    }
+  }
+
+  async function trackOrder() {
+    try {
+      const id = document.getElementById("trackingId").value.trim();
+      if (!id) throw new Error("Enter a tracking ID.");
+      const result = await request(`/api/orders/track/${encodeURIComponent(id)}`);
+      const el = document.getElementById("trackingResult");
+      el.textContent = JSON.stringify(result, null, 2);
+      el.classList.remove("hidden");
+    } catch (error) {
+      const el = document.getElementById("trackingResult");
+      el.textContent = error.message;
+      el.classList.remove("hidden");
+    }
+  }
+
+  function appendChat(sender, message) {
+    const log = document.getElementById("chatLog");
+    const line = document.createElement("div");
+    line.className = "chat-message";
+    const label = document.createElement("strong");
+    label.textContent = sender + ": ";
+    line.appendChild(label);
+    line.appendChild(document.createTextNode(
+      typeof message === "string" ? message : JSON.stringify(message, null, 2)
+    ));
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    if (!message) return;
+    try {
+      if (!token) throw new Error("Save your preferences first.");
+      appendChat("You", message);
+      input.value = "";
+      showStatus("chatStatus", "Genie is thinking...");
+      const result = await request("/api/agent/chat", {
+        method: "POST", body: JSON.stringify({ message })
+      });
+      appendChat("Genie", result.reply || result.message || result);
+      if (result.pending_action) {
+        appendChat("Genie", "This action needs your explicit confirmation. Use the order preview and confirmation controls before placing an order.");
+      }
+      showStatus("chatStatus", "Response received.");
+    } catch (error) {
+      showStatus("chatStatus", error.message, true);
+    }
+  }
+
+  document.getElementById("chatInput").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  if (token) {
+    showStatus("profileStatus", "Existing session found. You can continue.");
+    loadRestaurants();
+    loadCart();
+  }
+</script>
+</body>
+</html>

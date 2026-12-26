@@ -1,7 +1,9 @@
 ﻿
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
 from app.api.restaurants import router as restaurants_router
@@ -26,6 +28,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# API routes
 app.include_router(health_router, prefix="/api")
 app.include_router(restaurants_router, prefix="/api")
 app.include_router(eval_router, prefix="/api")
@@ -33,15 +36,15 @@ app.include_router(cart_router, prefix="/api")
 app.include_router(orders_router, prefix="/api")
 app.include_router(agent_router, prefix="/api")
 
-# Streamable HTTP MCP endpoint: /mcp
+# MCP server
 app.mount("/mcp", mcp_http_app)
 
+# Frontend
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
-@app.get("/")
-def root():
-    return {
-        "message": "Welcome to Twiggy Genie API",
-        "docs": "/docs",
-        "mcp": "/mcp",
-    }
-
+app.mount(
+    "/",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend",
+)
