@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.auth.middleware.auth_context import get_access_token
 
+from app.services.guardrail_service import validate_dish_for_profile
 from app.core.database import SessionLocal
 from app.mcp.auth import EvaluationTokenVerifier
 
@@ -19,10 +20,12 @@ from app.services.restaurant_service import (
     search_restaurants as search_restaurants_service,
     get_restaurant_menu,
 )
+
 from app.services.cart_service import (
     get_cart,
     add_dish_to_cart,
 )
+
 from app.services.order_service import (
     preview_order as preview_order_service,
     place_order as place_order_service,
@@ -204,16 +207,24 @@ async def search_restaurants(
     max_price: int | None = None,
 ) -> dict:
     """Search open restaurants in the authenticated user's city.
-    Dietary restrictions are applied automatically from the evaluation profile.
-    Eggetarian profiles can discover restaurants serving vegetarian or egg dishes.
+
+    Dietary and allergen restrictions are applied automatically
+    from the authenticated evaluation profile.
+
+    Eggetarian profiles can discover restaurants serving
+    vegetarian or egg dishes.
+
     max_price filters the restaurant price_band.
     """
+
     profile = get_profile()
     db = get_db()
+
     try:
         vegetarian = profile["diet"] in {"veg", "jain"}
         jain = profile["diet"] == "jain"
         eggetarian = profile["diet"] == "eggetarian"
+
         restaurants = search_restaurants_service(
             db=db,
             city=profile["city"],
@@ -223,7 +234,9 @@ async def search_restaurants(
             eggetarian=eggetarian,
             min_rating=min_rating,
             max_price=max_price,
+            profile=profile,
         )
+
         return {
             "restaurants": [
                 {
@@ -239,6 +252,7 @@ async def search_restaurants(
             ],
             "count": len(restaurants),
         }
+
     finally:
         db.close()
 
@@ -250,10 +264,7 @@ async def search_restaurants(
 @mcp.tool()
 @expose_validation_errors
 async def get_menu(restaurant_id: str) -> dict:
-    """Get restaurant menu and dish details.
-
-    Only restaurants in the authenticated user's city are accessible.
-    """
+    """Return only menu dishes eligible for the authenticated user."""
 
     profile = get_profile()
     db = get_db()
@@ -267,12 +278,19 @@ async def get_menu(restaurant_id: str) -> dict:
         restaurant = menu["restaurant"]
 
         if restaurant.city.casefold() != profile["city"].casefold():
-            return {
-                "error": "Restaurant is outside your registered city."
-            }
+            return {"error": "Restaurant is outside your registered city."}
 
         if not restaurant.is_open:
             return {"error": "This restaurant is currently closed."}
+
+        eligible_dishes = []
+
+        for dish in menu["dishes"]:
+            try:
+                validate_dish_for_profile(dish, profile)
+                eligible_dishes.append(serialize_dish(dish))
+            except ValueError:
+                continue
 
         return {
             "restaurant": {
@@ -282,10 +300,10 @@ async def get_menu(restaurant_id: str) -> dict:
                 "cuisine": restaurant.cuisine,
                 "rating": restaurant.rating,
             },
-            "dishes": [
-                serialize_dish(dish)
-                for dish in menu["dishes"]
-            ],
+            "diet": profile["diet"],
+            "budget": profile["budget"],
+            "dishes": eligible_dishes,
+            "eligible_dish_count": len(eligible_dishes),
         }
 
     finally:

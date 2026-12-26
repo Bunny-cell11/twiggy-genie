@@ -1,7 +1,7 @@
 {
   "project": "Twiggy Genie",
   "runner_type": "deterministic_mcp_scenario_runner",
-  "generated_at": "2026-12-25T06:30:39.185703+00:00",
+  "generated_at": "2026-12-26T08:16:44.517783+00:00",
   "total_cases_selected": 30,
   "passed": 27,
   "failed": 0,
@@ -10,7 +10,7 @@
   "pass_rate_percent": 100.0,
   "total_tool_calls": 49,
   "average_tool_calls_per_executed_case": 1.81,
-  "average_latency_ms": 92.42,
+  "average_latency_ms": 114.56,
   "model_cost_usd": null,
   "model_cost_status": "not_applicable_no_llm_calls",
   "note": "This runner executes deterministic MCP tool scenarios. It does not measure LLM agent task success, model latency, or model token cost.",
@@ -22,9 +22,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        83.83
+        95.63
       ],
-      "total_latency_ms": 377.42,
+      "total_latency_ms": 465.21,
       "error": null
     },
     {
@@ -34,9 +34,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        34.51
+        33.74
       ],
-      "total_latency_ms": 54.44,
+      "total_latency_ms": 51.95,
       "error": null
     },
     {
@@ -46,9 +46,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        47.28
+        51.21
       ],
-      "total_latency_ms": 65.0,
+      "total_latency_ms": 74.27,
       "error": null
     },
     {
@@ -58,11 +58,11 @@
       "status": "PASS",
       "tool_calls": 3,
       "tool_latency_ms": [
-        39.8,
-        6.37,
-        8.43
+        47.85,
+        12.75,
+        20.52
       ],
-      "total_latency_ms": 70.85,
+      "total_latency_ms": 115.92,
       "error": null
     },
     {
@@ -72,9 +72,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        40.07
+        52.39
       ],
-      "total_latency_ms": 58.28,
+      "total_latency_ms": 88.41,
       "error": null
     },
     {
@@ -84,9 +84,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        21.97
+        35.77
       ],
-      "total_latency_ms": 41.91,
+      "total_latency_ms": 70.14,
       "error": null
     },
     {
@@ -96,9 +96,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        29.09
+        31.03
       ],
-      "total_latency_ms": 55.22,
+      "total_latency_ms": 60.65,
       "error": null
     },
     {
@@ -108,9 +108,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        29.12
+        26.6
       ],
-      "total_latency_ms": 52.57,
+      "total_latency_ms": 56.52,
       "error": null
     },
     {
@@ -120,9 +120,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        20.58
+        18.91
       ],
-      "total_latency_ms": 39.0,
+      "total_latency_ms": 39.94,
       "error": null
     },
     {
@@ -132,9 +132,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        30.04
+        20.0
       ],
-      "total_latency_ms": 58.84,
+      "total_latency_ms": 44.23,
       "error": null
     },
     {
@@ -144,9 +144,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        28.81
+        21.57
       ],
-      "total_latency_ms": 60.61,
+      "total_latency_ms": 45.69,
       "error": null
     },
     {
@@ -156,9 +156,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        20.68
+        20.91
       ],
-      "total_latency_ms": 46.15,
+      "total_latency_ms": 45.9,
       "error": null
     },
     {
@@ -168,9 +168,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        139.91
+        129.64
       ],
-      "total_latency_ms": 159.76,
+      "total_latency_ms": 150.93,
       "error": null
     },
     {
@@ -180,9 +180,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        55.18
+        69.18
       ],
-      "total_latency_ms": 73.05,
+      "total_latency_ms": 91.44,
       "error": null
     },
     {
@@ -192,9 +192,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        20.95
+        29.58
       ],
-      "total_latency_ms": 39.77,
+      "total_latency_ms": 49.95,
       "error": null
     },
     {
@@ -204,9 +204,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        25.05
+        29.96
       ],
-      "total_latency_ms": 56.14,
+      "total_latency_ms": 55.28,
       "error": null
     },
     {
@@ -216,9 +216,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        44.01
+        49.17
       ],
-      "total_latency_ms": 63.82,
+      "total_latency_ms": 69.12,
       "error": null
     },
     {
@@ -234,10 +234,10 @@
       "status": "PASS",
       "tool_calls": 2,
       "tool_latency_ms": [
-        70.05,
-        30.46
+        111.52,
+        45.88
       ],
-      "total_latency_ms": 122.33,
+      "total_latency_ms": 183.19,
       "error": null
     },
     {
@@ -247,11 +247,11 @@
       "status": "PASS",
       "tool_calls": 3,
       "tool_latency_ms": [
-        52.94,
-        19.76,
-        6.07
+        110.21,
+        38.22,
+        9.19
       ],
-      "total_latency_ms": 102.65,
+      "total_latency_ms": 183.87,
       "error": null
     },
     {
@@ -261,11 +261,11 @@
       "status": "PASS",
       "tool_calls": 3,
       "tool_latency_ms": [
-        105.89,
-        29.97,
-        11.46
+        73.24,
+        42.08,
+        10.12
       ],
-      "total_latency_ms": 167.57,
+      "total_latency_ms": 148.69,
       "error": null
     },
     {
@@ -275,11 +275,11 @@
       "status": "PASS",
       "tool_calls": 3,
       "tool_latency_ms": [
-        63.98,
-        17.51,
-        7.88
+        65.67,
+        18.63,
+        8.55
       ],
-      "total_latency_ms": 111.53,
+      "total_latency_ms": 116.38,
       "error": null
     },
     {
@@ -289,12 +289,12 @@
       "status": "PASS",
       "tool_calls": 4,
       "tool_latency_ms": [
-        53.28,
-        17.45,
-        41.4,
-        13.53
+        115.11,
+        24.99,
+        64.33,
+        18.79
       ],
-      "total_latency_ms": 144.81,
+      "total_latency_ms": 263.1,
       "error": null
     },
     {
@@ -304,9 +304,9 @@
       "status": "PASS",
       "tool_calls": 1,
       "tool_latency_ms": [
-        20.22
+        21.05
       ],
-      "total_latency_ms": 41.67,
+      "total_latency_ms": 44.86,
       "error": null
     },
     {
@@ -316,12 +316,12 @@
       "status": "PASS",
       "tool_calls": 4,
       "tool_latency_ms": [
-        58.15,
-        17.46,
-        22.11,
-        6.04
+        73.43,
+        30.66,
+        42.91,
+        6.52
       ],
-      "total_latency_ms": 122.47,
+      "total_latency_ms": 179.11,
       "error": null
     },
     {
@@ -331,13 +331,13 @@
       "status": "PASS",
       "tool_calls": 5,
       "tool_latency_ms": [
-        57.04,
-        20.62,
-        25.72,
-        21.0,
-        7.46
+        69.93,
+        27.98,
+        38.49,
+        29.84,
+        8.99
       ],
-      "total_latency_ms": 151.85,
+      "total_latency_ms": 204.73,
       "error": null
     },
     {
@@ -353,10 +353,10 @@
       "status": "PASS",
       "tool_calls": 2,
       "tool_latency_ms": [
-        25.7,
-        9.08
+        28.41,
+        9.78
       ],
-      "total_latency_ms": 55.43,
+      "total_latency_ms": 65.38,
       "error": null
     },
     {
@@ -366,11 +366,11 @@
       "status": "PASS",
       "tool_calls": 3,
       "tool_latency_ms": [
-        53.96,
-        22.67,
-        6.21
+        67.51,
+        28.05,
+        7.11
       ],
-      "total_latency_ms": 102.31,
+      "total_latency_ms": 128.3,
       "error": null
     },
     {
