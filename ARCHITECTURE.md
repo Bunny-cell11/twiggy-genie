@@ -1,5 +1,4 @@
-@'
-# Twiggy Genie — System Architecture
+﻿# Twiggy Genie â€” System Architecture
 
 ## 1. Overview
 
